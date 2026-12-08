@@ -51,11 +51,11 @@ export type Reply = {
   yeahs: number;
 };
 
-// The gold card on the home page points at this plaza. Change it when the season changes.
+// The season card on the home page points at this plaza. Change it when the season changes.
+// Its title always shows the current month.
 export const SEASON_THEME = {
-  plaza: "fall-season",
-  title: "It's November!",
-  hint: "Falling leaves, pumpkins, cozy sweaters, warm drinks. Draw anything autumn.",
+  plaza: "winter-season",
+  hint: "Snowflakes, snowmen, cozy blankets, hot cocoa. Draw anything wintery.",
 };
 
 export const users: User[] = [
@@ -88,6 +88,13 @@ export const plazas: Plaza[] = [
     emoji: "🍂",
     tagline: "Special plaza for autumn",
     description: "Falling leaves, pumpkins, cozy sweaters, and anything autumn.",
+  },
+  {
+    slug: "winter-season",
+    name: "Winter Season",
+    emoji: "❄️",
+    tagline: "Special plaza for winter",
+    description: "Snow, snowmen, cozy blankets, hot cocoa, and anything wintery.",
   },
   {
     slug: "tiny-worlds",

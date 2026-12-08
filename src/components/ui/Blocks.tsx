@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { getPlaza, type Plaza, plazas, SEASON_THEME } from "@/lib/mock/data";
+import { CurrentMonth } from "./CurrentMonth";
 import { ArrowRightIcon, PencilIcon, PlazasIcon } from "./icons";
 
 export function SectionBar({
@@ -34,11 +35,11 @@ export function SeasonCard() {
   const plaza = getPlaza(SEASON_THEME.plaza);
   return (
     <section aria-labelledby="season-heading" className="season-card">
-      <p className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-widest">
+      <p className="season-label flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-widest">
         <span aria-hidden>{plaza?.emoji}</span> This season
       </p>
       <h2 id="season-heading" className="font-black tracking-tight text-3xl leading-tight">
-        {SEASON_THEME.title}
+        It&apos;s <CurrentMonth fallback={new Date().toLocaleString("en-US", { month: "long" })} />!
       </h2>
       <p className="text-sm">{SEASON_THEME.hint}</p>
       <div className="mt-1 flex flex-wrap gap-2">

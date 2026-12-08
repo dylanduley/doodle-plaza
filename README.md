@@ -43,7 +43,7 @@ Draw on `/draw`, add an optional caption (80 characters), pick a plaza, and post
 ## Site UI (sample data)
 
 - **Plaza home:** hero, "Popular this week" strip, a feed of posts, this season's theme, and a list of plazas
-- **Plazas:** themed boards (Free Draw, Critters, Fall Season, Tiny Worlds…) with their own feeds and a "Draw here" button
+- **Plazas:** themed boards (Free Draw, Critters, Fall Season, Winter Season, Tiny Worlds…) with their own feeds and a "Draw here" button
 - **Post pages:** the drawing, its replies (typed or drawn), and more from the artist
 - **Drawing-only posts:** every post is a drawing or animation (with an optional caption); text is only for replies
 - **Profiles:** bio, stats, and posts
