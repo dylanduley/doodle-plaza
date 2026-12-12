@@ -94,16 +94,16 @@ export function AboutCard() {
   return (
     <section className="card flex gap-3 p-4">
       <div className="text-sm">
-        <h2 className="font-extrabold">Welcome to the plaza!</h2>
+        <h2 className="font-extrabold">About Doodle Plaza</h2>
         <p className="mt-1 text-muted">
-          Everything in the plaza is hand-drawn, so no pressure, just have fun exploring and make cool art!
+          Every post here is drawn by hand on a tiny canvas. No pressure, just have fun.
         </p>
       </div>
     </section>
   );
 }
 
-/** count is undefined while it's loading */
+/** Leave count out while it's loading. */
 export function PlazaCard({ plaza, count }: { plaza: Plaza; count?: number }) {
   return (
     <Link href={`/plazas/${plaza.slug}`} className="card group flex w-full flex-col gap-3 p-5">

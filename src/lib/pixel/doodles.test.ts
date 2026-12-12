@@ -15,8 +15,8 @@ describe("sample doodles", () => {
   });
 
   it("different seeds give different drawings", () => {
-    const a = generateDoodle("city", 1);
-    const b = generateDoodle("city", 2);
+    const a = generateDoodle("garden", 1);
+    const b = generateDoodle("garden", 2);
     expect(Array.from(a.data)).not.toEqual(Array.from(b.data));
   });
 });

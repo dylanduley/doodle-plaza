@@ -38,13 +38,6 @@ export const ReplyIcon = (p: IconProps) => (
   </Icon>
 );
 
-export const SparkleIcon = (p: IconProps) => (
-  <Icon {...p}>
-    <path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z" fill="currentColor" />
-    <path d="M19 16v4M17 18h4" />
-  </Icon>
-);
-
 export const SignInIcon = (p: IconProps) => (
   <Icon {...p}>
     <path d="M14 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />

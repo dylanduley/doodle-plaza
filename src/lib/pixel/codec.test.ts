@@ -5,7 +5,7 @@ import { generateDoodle } from "./doodles";
 
 describe("drawing codec", () => {
   it("round-trips a drawing exactly", () => {
-    const bmp = generateDoodle("city", 7);
+    const bmp = generateDoodle("garden", 7);
     const back = decodeBitmap(encodeBitmap(bmp));
     expect(back.width).toBe(bmp.width);
     expect(back.height).toBe(bmp.height);

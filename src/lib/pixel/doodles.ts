@@ -1,18 +1,8 @@
 // Seeded sample doodles drawn with the real engine (no image files).
-import { type Bitmap, createBitmap, drawLine, setPixel, stamp } from "./bitmap";
+import { type Bitmap, createBitmap, drawLine, setPixel } from "./bitmap";
 import { CANVAS_HEIGHT, CANVAS_WIDTH, PAPER } from "./constants";
 
-export const DOODLE_KINDS = [
-  "frog",
-  "cat",
-  "city",
-  "sea",
-  "space",
-  "garden",
-  "ghost",
-  "mountains",
-  "rain",
-] as const;
+export const DOODLE_KINDS = ["frog", "cat", "garden"] as const;
 export type DoodleKind = (typeof DOODLE_KINDS)[number];
 
 const INK = 1;
@@ -48,18 +38,6 @@ export function rng(seed: number): Rng {
 }
 
 // Shapes
-
-export function fillRect(b: Bitmap, x: number, y: number, w: number, h: number, c: number) {
-  for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) setPixel(b, xx, yy, c);
-}
-
-function rectOutline(b: Bitmap, x: number, y: number, w: number, h: number, c: number, size = 1) {
-  fillRect(b, x, y, w, h, PAPER);
-  drawLine(b, x, y, x + w - 1, y, size, c);
-  drawLine(b, x, y + h - 1, x + w - 1, y + h - 1, size, c);
-  drawLine(b, x, y, x, y + h - 1, size, c);
-  drawLine(b, x + w - 1, y, x + w - 1, y + h - 1, size, c);
-}
 
 export function fillEllipse(b: Bitmap, cx: number, cy: number, rx: number, ry: number, c: number) {
   for (let y = -ry; y <= ry; y++) {
@@ -200,80 +178,6 @@ function cat(b: Bitmap, r: Rng) {
   }
 }
 
-function city(b: Bitmap, r: Rng) {
-  for (let i = 0; i < 40; i++) setPixel(b, r.int(0, W - 1), r.int(0, 50), INK);
-  const mx = r.int(30, W - 30);
-  ringEllipse(b, mx, 22, 13, 13, 2);
-  fillCircle(b, mx + 6, 18, 11, PAPER);
-  let x = r.int(-10, 0);
-  while (x < W) {
-    const w = r.int(22, 42);
-    const h = r.int(34, 88);
-    fillRect(b, x, H - h, w, h, INK);
-    for (let wy = H - h + 6; wy < H - 8; wy += 9) {
-      for (let wx = x + 5; wx < x + w - 6; wx += 8) {
-        const lit = r.next();
-        if (lit < 0.55) fillRect(b, wx, wy, 4, 5, lit < 0.12 ? RED : lit < 0.3 ? BLUE : PAPER);
-      }
-    }
-    if (r.chance(0.3)) {
-      drawLine(b, x + w / 2, H - h, x + w / 2, H - h - 10, 1, INK);
-      setPixel(b, x + w / 2, H - h - 11, RED);
-    }
-    x += w + r.int(1, 6);
-  }
-}
-
-function sea(b: Bitmap, r: Rng) {
-  const sx = r.int(220, 290);
-  for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * Math.PI * 2;
-    drawLine(b, sx + Math.cos(a) * 20, 28 + Math.sin(a) * 20, sx + Math.cos(a) * 26, 28 + Math.sin(a) * 26, 2, RED);
-  }
-  fillCircle(b, sx, 28, 15, RED);
-  const phase = r.next() * 6;
-  const bx = r.int(60, 160);
-  // boat
-  fillTriangle(b, bx - 26, 66, bx + 26, 66, bx + 16, 78, INK);
-  fillTriangle(b, bx - 26, 66, bx - 16, 78, bx + 16, 78, INK);
-  drawLine(b, bx, 66, bx, 30, 2, INK);
-  triangleOutline(b, [bx + 2, 32, bx + 2, 62, bx + 24, 62], INK, RED, 2);
-  for (const [i, y] of [70, 84, 98, 112].entries()) {
-    curve(b, 0, W - 1, (x) => y + Math.round(Math.sin(x / 11 + phase + i) * 3), 2, i % 2 ? INK : BLUE);
-  }
-  for (let i = 0; i < 4; i++) {
-    const gx = r.int(20, 200);
-    const gy = r.int(10, 40);
-    drawLine(b, gx - 5, gy - 3, gx, gy, 1, INK);
-    drawLine(b, gx, gy, gx + 5, gy - 3, 1, INK);
-  }
-}
-
-function space(b: Bitmap, r: Rng) {
-  for (let i = 0; i < 90; i++) setPixel(b, r.int(0, W - 1), r.int(0, H - 1), INK);
-  for (let i = 0; i < 8; i++) sparkle(b, r.int(5, W - 5), r.int(5, H - 5), r.pick([INK, BLUE]));
-  const px = r.int(80, 240);
-  const py = r.int(48, 72);
-  ringEllipse(b, px, py, 26, 26, 2, INK, PAPER);
-  for (let y = py - 22; y <= py + 22; y += 7) {
-    for (let x = px - 26; x <= px + 26; x++) {
-      const dx = x - px;
-      const dy = y - py;
-      if (dx * dx + dy * dy < 23 * 23) {
-        setPixel(b, x, y, BLUE);
-        setPixel(b, x, y + 1, BLUE);
-      }
-    }
-  }
-  curve(b, px - 48, px + 48, (x) => py + 4 + Math.round(Math.sqrt(Math.max(0, 1 - ((x - px) / 48) ** 2)) * 9), 2, INK);
-  // comet
-  const cx = r.int(20, 60);
-  const cy = r.int(15, 35);
-  drawLine(b, cx, cy, cx + 40, cy + 14, 1, RED);
-  drawLine(b, cx, cy + 3, cx + 34, cy + 15, 1, RED);
-  fillCircle(b, cx + 42, cy + 16, 3, INK);
-}
-
 function garden(b: Bitmap, r: Rng) {
   ground(b, H - 10, r);
   const sun = r.int(20, 60);
@@ -297,108 +201,10 @@ function garden(b: Bitmap, r: Rng) {
   }
 }
 
-function ghost(b: Bitmap, r: Rng) {
-  const mx = r.int(240, 295);
-  ringEllipse(b, mx, 24, 14, 14, 2);
-  fillCircle(b, mx - 6, 20, 12, PAPER);
-  // ghost: ink silhouette, then paper body inset by 3px
-  const gx = r.int(90, 150);
-  const shape = (inset: number, c: number) => {
-    fillCircle(b, gx, 46, 28 - inset, c);
-    fillRect(b, gx - 28 + inset, 46, 56 - inset * 2, 40 - inset, c);
-    for (let i = 0; i < 4; i++) {
-      const x = gx - 28 + inset + i * ((56 - inset * 2) / 4);
-      fillTriangle(b, x, 85 - inset, x + (56 - inset * 2) / 4, 85 - inset, x + (56 - inset * 2) / 8, 96 - inset * 1.5, c);
-    }
-  };
-  shape(0, INK);
-  shape(3, PAPER);
-  fillEllipse(b, gx - 10, 44, 4, 6, INK);
-  fillEllipse(b, gx + 10, 44, 4, 6, INK);
-  ringEllipse(b, gx, 62, 5, 7, 2);
-  // pumpkins
-  for (const px of [gx + 80, gx + 140].filter((v) => v < W - 20)) {
-    const pr = r.int(14, 20);
-    ringEllipse(b, px, H - pr - 4, pr + 6, pr, 2, INK, RED);
-    drawLine(b, px, H - pr * 2 - 4, px + 3, H - pr * 2 - 12, 3, INK);
-    fillTriangle(b, px - 10, H - pr - 10, px - 4, H - pr - 10, px - 7, H - pr - 4, INK);
-    fillTriangle(b, px + 4, H - pr - 10, px + 10, H - pr - 10, px + 7, H - pr - 4, INK);
-    drawLine(b, px - 8, H - pr + 2, px + 8, H - pr + 2, 2, INK);
-  }
-  for (let i = 0; i < 3; i++) {
-    const bx = r.int(20, W - 20);
-    const by = r.int(8, 30);
-    drawLine(b, bx - 7, by - 3, bx - 3, by + 1, 2, INK);
-    drawLine(b, bx - 3, by + 1, bx, by - 1, 2, INK);
-    drawLine(b, bx, by - 1, bx + 3, by + 1, 2, INK);
-    drawLine(b, bx + 3, by + 1, bx + 7, by - 3, 2, INK);
-  }
-}
-
-function mountains(b: Bitmap, r: Rng) {
-  const sx = r.int(30, W - 30);
-  ringEllipse(b, sx, 20, 10, 10, 2, INK, RED);
-  let x = -30;
-  while (x < W) {
-    const w = r.int(70, 120);
-    const h = r.int(50, 85);
-    const peak = x + w / 2;
-    triangleOutline(b, [x, H - 18, peak, H - 18 - h, x + w, H - 18], INK, PAPER, 2);
-    fillTriangle(b, peak - h * 0.18, H - 18 - h * 0.7, peak, H - 18 - h + 2, peak + h * 0.18, H - 18 - h * 0.7, BLUE);
-    x += w * 0.6;
-  }
-  fillRect(b, 0, H - 17, W, 17, PAPER);
-  drawLine(b, 0, H - 17, W - 1, H - 17, 2, INK);
-  for (let i = 0; i < 14; i++) {
-    const lx = r.int(0, W - 20);
-    const ly = r.int(H - 13, H - 3);
-    drawLine(b, lx, ly, lx + r.int(6, 16), ly, 1, BLUE);
-  }
-  for (let i = 0; i < 5; i++) {
-    const tx = r.int(10, W - 10);
-    fillTriangle(b, tx - 6, H - 17, tx + 6, H - 17, tx, H - 34, INK);
-  }
-}
-
-function rain(b: Bitmap, r: Rng) {
-  for (let i = 0; i < 70; i++) {
-    const x = r.int(0, W);
-    const y = r.int(30, H);
-    drawLine(b, x, y, x - 3, y + 6, 1, BLUE);
-  }
-  for (let c = 0; c < 2; c++) {
-    const cx = r.int(40, W - 60);
-    const cy = r.int(14, 22);
-    const puffs = [
-      [cx, cy, 14],
-      [cx + 18, cy - 4, 16],
-      [cx + 36, cy, 13],
-    ] as const;
-    for (const [x, y, rr] of puffs) fillCircle(b, x, y, rr, INK);
-    for (const [x, y, rr] of puffs) fillCircle(b, x, y, rr - 2, PAPER);
-  }
-  const hx = r.int(100, 180);
-  rectOutline(b, hx, 66, 56, 44, INK, 2);
-  triangleOutline(b, [hx - 8, 68, hx + 28, 40, hx + 64, 68], INK, RED, 2);
-  rectOutline(b, hx + 8, 88, 14, 22, INK, 2);
-  rectOutline(b, hx + 32, 76, 16, 14, INK, 2);
-  drawLine(b, hx + 40, 76, hx + 40, 89, 1, INK);
-  drawLine(b, hx + 32, 83, hx + 47, 83, 1, INK);
-  stamp(b, hx + 18, 99, 2, INK);
-  drawLine(b, 0, H - 9, W - 1, H - 9, 2, INK);
-  fillRect(b, 0, H - 8, W, 8, PAPER);
-}
-
 const GENERATORS: Record<DoodleKind, (b: Bitmap, r: Rng) => void> = {
   frog,
   cat,
-  city,
-  sea,
-  space,
   garden,
-  ghost,
-  mountains,
-  rain,
 };
 
 export function generateDoodle(kind: DoodleKind, seed: number): Bitmap {

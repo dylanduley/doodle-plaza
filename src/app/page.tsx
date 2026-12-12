@@ -22,7 +22,7 @@ export default function Home() {
             <h1 id="hero-heading" className="logo-text text-4xl sm:text-5xl">
               Welcome to the plaza!
             </h1>
-            <p className="mt-3 text-lg font-bold text-white">A community-driven place for doodling and animating.</p>
+            <p className="mt-3 text-lg font-bold text-white">Doodle, animate, and see what everyone else is drawing.</p>
             <ul className="mt-4 flex flex-wrap gap-2" aria-label="What you can do">
               <li className="hero-chip">
                 <span aria-hidden>🖍️</span> Draw on a tiny canvas

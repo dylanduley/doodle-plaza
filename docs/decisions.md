@@ -82,11 +82,11 @@ Each entry records what was decided, the alternatives, and why. Add new entries 
 
 ## 11. Sample content is drawn by the real engine
 
-**Decision:** Mock posts are generated procedurally (seeded frogs, cats, cities, ghosts…) with the same bitmap engine and palette as the editor.
+**Decision:** Mock posts are generated procedurally (a frog, a cat, a garden, a bouncing ball, a boat) with the same bitmap engine and palette as the editor.
 
 **Alternatives:** Placeholder images, or hand-drawing and committing PNGs.
 
-**Why:** It keeps every sample within the real constraints (320×120, 3 inks), needs no image files, and is deterministic, so the same seed always gives the same picture. It also exercises the engine. The mock data module mirrors the future database shape, so swapping in real queries shouldn't change the components.
+**Why:** It keeps every sample within the real constraints (320×120, 3 inks), needs no image files, and is deterministic, so the same seed always gives the same picture. It also exercises the engine. Real posts come from Supabase and show above the samples.
 
 ## 12. No profile avatars for now
 

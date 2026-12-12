@@ -34,7 +34,7 @@ export type Post = {
   authorName?: string;
   replyCount?: number;
   plaza: string;
-  // TODO: store real timestamps
+  // sample posts use a fixed "12m" style age
   ago: string;
   caption?: string;
   body: PostBody;
@@ -55,7 +55,7 @@ export type Reply = {
 // Its title always shows the current month.
 export const SEASON_THEME = {
   plaza: "winter-season",
-  hint: "Snowflakes, snowmen, cozy blankets, hot cocoa. Draw anything wintery.",
+  hint: "Bundle up! Draw snow days, snowmen, mittens, or a warm mug of cocoa.",
 };
 
 export const users: User[] = [
@@ -100,7 +100,7 @@ export const plazas: Plaza[] = [
     slug: "tiny-worlds",
     name: "Tiny Worlds",
     emoji: "⛰️",
-    tagline: "Landscapes & Environments",
+    tagline: "Landscapes and places",
     description: "Cities, oceans, mountains, and outer space.",
   },
   {
