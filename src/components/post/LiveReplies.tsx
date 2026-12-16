@@ -10,6 +10,7 @@ import { ReplyCard } from "@/components/ui/Post";
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from "@/lib/pixel/constants";
 import { createReply, deleteReply, fetchReplies, type LiveReply, REPLY_MAX, ReplyError } from "@/lib/replies";
 import { useMyProfile } from "@/lib/useMyProfile";
+import { ReportButton } from "./ReportButton";
 
 export function LiveReplies({ postId, onCountChange }: { postId: string; onCountChange: (count: number) => void }) {
   const { profile } = useMyProfile();
@@ -47,9 +48,11 @@ export function LiveReplies({ postId, onCountChange }: { postId: string; onCount
               key={reply.id}
               reply={reply}
               actions={
-                profile?.id === reply.authorId ? (
+                !profile ? undefined : profile.id === reply.authorId ? (
                   <DeleteReply onDeleted={() => update(replies.filter((r) => r.id !== reply.id))} id={reply.id} />
-                ) : undefined
+                ) : (
+                  <ReportButton target={{ replyId: reply.id }} what="reply" small />
+                )
               }
             />
           ))}

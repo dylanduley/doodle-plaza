@@ -63,7 +63,24 @@ Primary key is (`user_id`, `post_id`), so each person can Yeah! a post once. Yea
 | `reason` | text | Short reason |
 | `created_at` | timestamptz | |
 
-Insert-only. Reports are reviewed in the Supabase dashboard.
+Insert-only, and one report per person per post or reply. The Report button on posts and replies writes here.
+
+**Reviewing reports:** in the Supabase SQL Editor, this lists the newest with what was reported:
+
+```sql
+select r.created_at, r.reason, r.post_id, r.reply_id, p.caption, rp.text as reply_text
+from public.reports r
+left join public.posts p on p.id = r.post_id
+left join public.replies rp on rp.id = r.reply_id
+order by r.created_at desc;
+```
+
+Open a reported post at `/p/<post_id>`. To take something down, delete it (its replies, yeahs and reports go with it):
+
+```sql
+delete from public.posts where id = '<post_id>';
+delete from public.replies where id = '<reply_id>';
+```
 
 ## Access rules (row-level security)
 
@@ -83,6 +100,10 @@ Security rules check **who** is writing, not **what** they write, so the tables 
 - **Hourly limits per person:** 20 posts, 60 replies, 300 yeahs, 20 reports. Going over returns a friendly "take a short break" message.
 - **Guest sign-up** is protected by Cloudflare Turnstile (CAPTCHA) and Supabase's own rate limit on anonymous sign-ins.
 - **In the browser,** drawings from the database are checked before they're drawn (size and colors), since they come from other people.
+
+## Popular this week
+
+`popular_post_ids(max_posts)` returns the ids of the most-yeahed posts from the last 7 days, ranked in the database. The home page fetches those posts by id.
 
 ## Choices and trade-offs
 

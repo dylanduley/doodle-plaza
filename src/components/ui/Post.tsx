@@ -99,9 +99,11 @@ export function PostCard({
         <AuthorName handle={post.author} name={name} />
         {showPlaza && <PlazaChip slug={post.plaza} />}
         {!live && <SampleBadge />}
-        <Link href={`/p/${post.id}`} className="ml-auto text-sm text-muted hover:underline">
-          {post.ago}
-        </Link>
+        {post.ago && (
+          <Link href={`/p/${post.id}`} className="ml-auto text-sm text-muted hover:underline">
+            {post.ago}
+          </Link>
+        )}
       </header>
 
       {post.body.type === "animation" ? (

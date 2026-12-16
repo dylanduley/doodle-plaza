@@ -13,6 +13,7 @@ import { deletePost, fetchPost, type LivePost, PostError } from "@/lib/posts";
 import { useMyProfile } from "@/lib/useMyProfile";
 import { useMyYeahs } from "@/lib/useMyYeahs";
 import { LiveReplies } from "./LiveReplies";
+import { ReportButton } from "./ReportButton";
 
 type State = { state: "loading" } | { state: "missing" } | { state: "error"; message: string } | { state: "ready"; post: LivePost };
 
@@ -127,6 +128,11 @@ export function LivePostView({ id, justPosted }: { id: string; justPosted: boole
                     <TrashIcon size={17} /> Delete
                   </button>
                 )}
+              </div>
+            )}
+            {profile && !isMine && (
+              <div className="ml-auto">
+                <ReportButton target={{ postId: post.id }} what="doodle" />
               </div>
             )}
           </div>

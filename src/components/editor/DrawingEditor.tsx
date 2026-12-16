@@ -48,12 +48,15 @@ type Props = {
   initial?: Bitmap;
   /** Auto-save to this browser under this key, and restore it on the next visit. */
   draftKey?: DraftKey;
-  /** If there's no draft yet, start from this other draft (e.g. a still drawing as frame 1). */
+  /** Start from this other draft instead (e.g. the still drawing as frame 1), if it has anything on it. */
   seedFrom?: DraftKey;
 };
 
 const SIZE_ICON = [14, 19, 25] as const;
 const SIZE_NAME = ["small", "medium", "large"] as const;
+
+// Drafts that were just posted, so leaving the page doesn't save them back.
+const postedDrafts = new Set<DraftKey>();
 
 export function DrawingEditor({
   width = CANVAS_WIDTH,
@@ -72,29 +75,54 @@ export function DrawingEditor({
   // Drafts: restore after mount (localStorage isn't available during server render),
   // then save shortly after every change.
   const draftReady = useRef(!draftKey);
+  // set while the seed's drawing hasn't been saved into this draft yet
+  const pendingSeed = useRef<DraftKey | null>(null);
   const [draftSaved, setDraftSaved] = useState(false);
   useEffect(() => {
     if (!draftKey) return;
-    const size = { width, height };
-    const draft = loadDraft(draftKey, size);
-    if (draft) {
+    postedDrafts.delete(draftKey);
+    // The seed wins over an older draft: it's what you just drew and asked to keep going with.
+    const seed = seedFrom ? loadDraft(seedFrom, { width: CANVAS_WIDTH, height: CANVAS_HEIGHT }) : null;
+    const draft = seed ? null : loadDraft(draftKey, { width, height });
+    if (seed) {
+      replaceFrames([placeCentered(seed.frames[0], width, height)]);
+      pendingSeed.current = seedFrom ?? null;
+    } else if (draft) {
       replaceFrames(draft.frames, draft.fps);
-    } else if (seedFrom) {
-      const seed = loadDraft(seedFrom, { width: CANVAS_WIDTH, height: CANVAS_HEIGHT });
-      if (seed) replaceFrames([placeCentered(seed.frames[0], width, height)]);
     }
     draftReady.current = true;
   }, [draftKey, seedFrom, width, height, replaceFrames]);
 
   const framesVersion = editor.frames.map((f) => `${f.id}:${f.rev}`).join(",");
+  const fpsRef = useRef(editor.fps);
   useEffect(() => {
-    if (!draftKey || !draftReady.current) return;
-    const t = setTimeout(() => setDraftSaved(saveDraft(draftKey, getFrames(), editor.fps)), 400);
+    fpsRef.current = editor.fps;
+  }, [editor.fps]);
+
+  const save = useCallback(() => {
+    if (!draftKey || !draftReady.current || postedDrafts.has(draftKey)) return;
+    const saved = saveDraft(draftKey, getFrames(), fpsRef.current);
+    setDraftSaved(saved);
+    // The drawing now lives here, so the seed is used up. Otherwise opening this
+    // page from it again would replace everything drawn since.
+    if (saved && pendingSeed.current) {
+      clearDraft(pendingSeed.current);
+      pendingSeed.current = null;
+    }
+  }, [draftKey, getFrames]);
+
+  useEffect(() => {
+    const t = setTimeout(save, 400);
     return () => clearTimeout(t);
-  }, [draftKey, framesVersion, editor.fps, getFrames]);
+  }, [save, framesVersion, editor.fps]);
+
+  // Save right away when leaving the page, so the last stroke isn't lost to the delay above.
+  useEffect(() => save, [save]);
 
   const forgetDraft = useCallback(() => {
-    if (draftKey) clearDraft(draftKey);
+    if (!draftKey) return;
+    postedDrafts.add(draftKey);
+    clearDraft(draftKey);
   }, [draftKey]);
 
   // "Are you sure?" before throwing drawing away

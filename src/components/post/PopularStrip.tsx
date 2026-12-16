@@ -1,28 +1,31 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BitmapImage } from "@/components/ui/BitmapImage";
 import { SectionBar } from "@/components/ui/Blocks";
 import { TrendingIcon, YeahIcon } from "@/components/ui/icons";
 import { DoodleTile } from "@/components/ui/Post";
 import type { Post } from "@/lib/mock/data";
-import type { LivePost } from "@/lib/posts";
-import { usePosts } from "@/lib/usePosts";
+import { fetchPopularPosts, type LivePost } from "@/lib/posts";
 
-const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const MAX_TILES = 6;
 
 /** Most-yeahed real posts from the last week, or the sample doodles until there are some. */
 export function PopularStrip({ samples }: { samples: Post[] }) {
-  const { loading, posts } = usePosts();
-  // read the clock once, not on every render
-  const [weekAgo] = useState(() => Date.now() - WEEK_MS);
-  const popular = posts
-    .filter((p) => p.yeahs > 0 && Date.parse(p.createdAt) > weekAgo)
-    .toSorted((a, b) => b.yeahs - a.yeahs)
-    .slice(0, MAX_TILES);
-  const showReal = !loading && popular.length > 0;
+  const [popular, setPopular] = useState<LivePost[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchPopularPosts(MAX_TILES)
+      .then((posts) => !cancelled && setPopular(posts))
+      // keep showing the samples
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  const showReal = popular.length > 0;
 
   return (
     <section aria-labelledby="popular-heading" className="flex flex-col gap-4">

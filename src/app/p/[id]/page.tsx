@@ -46,7 +46,6 @@ export default async function PostPage({ params, searchParams }: Props) {
             <AuthorName handle={post.author} />
             <PlazaChip slug={post.plaza} />
             <SampleBadge />
-            <span className="ml-auto text-sm text-muted">{post.ago} ago</span>
           </header>
           <PostBodyView
             body={post.body}

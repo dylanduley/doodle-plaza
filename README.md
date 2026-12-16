@@ -59,10 +59,11 @@ Draw on `/draw`, add an optional caption (80 characters), pick a plaza, and post
 - [ ] Full accounts (attach an email to a guest profile)
 - [x] Post drawings and animations
 - [x] Store posts in a real database
-- [ ] Replies and Yeah! saved to the database
-- [ ] Edit your profile
-- [ ] Empty, loading, and error states throughout
-- [ ] Reporting and basic moderation
+- [x] Replies and Yeah! saved to the database
+- [x] Edit your profile
+- [x] Empty, loading, and error states throughout
+- [x] Reporting (reviewed in the Supabase dashboard)
+- [ ] Moderation tools on the site itself
 
 **Out of scope for v1:** follows, notifications, communities, sound.
 

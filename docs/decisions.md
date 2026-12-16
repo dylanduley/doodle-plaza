@@ -44,11 +44,11 @@ Each entry records what was decided, the alternatives, and why. Add new entries 
 
 **Why:** At ~38 KB per snapshot, 50 steps is ~1.9 MB, which is fine. Snapshots are simple and hard to get wrong. Revisit when animations multiply the data by the number of frames.
 
-## 6. "Clear" is undoable, so no confirmation dialog
+## 6. "Clear" is undoable, and also asks first
 
-**Decision:** Clearing the canvas records an undo step instead of asking "Are you sure?"
+**Decision:** Clearing the canvas records an undo step, and Clear and Delete frame ask "Are you sure?" first.
 
-**Why:** Confirmation dialogs interrupt the flow and people click through them anyway. Making the action reversible is safer and smoother.
+**Why:** At first there was no dialog, since Undo brings it back. But losing a whole drawing is scary enough that a quick confirm is worth the extra click, and Undo still works afterwards.
 
 ## 7. Engine is framework-free and unit tested
 

@@ -34,8 +34,8 @@ export type Post = {
   authorName?: string;
   replyCount?: number;
   plaza: string;
-  // sample posts use a fixed "12m" style age
-  ago: string;
+  // real posts only; samples don't show a time
+  ago?: string;
   caption?: string;
   body: PostBody;
   yeahs: number;
@@ -123,11 +123,11 @@ function sampleAnimation(kind: AnimationKind, seed: number, fps: number): PostBo
 }
 
 export const posts: Post[] = [
-  { id: "p1", author: "doodleplaza", plaza: "critters", ago: "12m", caption: "a little cat head", body: { type: "drawing", kind: "cat", seed: 4 }, yeahs: 42 },
-  { id: "a1", author: "doodleplaza", plaza: "free-draw", ago: "30m", caption: "Ball bouncing", body: sampleAnimation("bounce", 4, 12), yeahs: 58 },
-  { id: "p7", author: "doodleplaza", plaza: "free-draw", ago: "5h", caption: "a field of flowers", body: { type: "drawing", kind: "garden", seed: 9 }, yeahs: 31 },
-  { id: "a2", author: "doodleplaza", plaza: "tiny-worlds", ago: "6h", caption: "a boat in the sea", body: sampleAnimation("boat", 2, 8), yeahs: 71 },
-  { id: "p14", author: "doodleplaza", plaza: "doodle-qa", ago: "2d", caption: "a frog and a fly", body: { type: "drawing", kind: "frog", seed: 1 }, yeahs: 154 },
+  { id: "p1", author: "doodleplaza", plaza: "critters", caption: "a little cat head", body: { type: "drawing", kind: "cat", seed: 4 }, yeahs: 42 },
+  { id: "a1", author: "doodleplaza", plaza: "free-draw", caption: "Ball bouncing", body: sampleAnimation("bounce", 4, 12), yeahs: 58 },
+  { id: "p7", author: "doodleplaza", plaza: "free-draw", caption: "a field of flowers", body: { type: "drawing", kind: "garden", seed: 9 }, yeahs: 31 },
+  { id: "a2", author: "doodleplaza", plaza: "tiny-worlds", caption: "a boat in the sea", body: sampleAnimation("boat", 2, 8), yeahs: 71 },
+  { id: "p14", author: "doodleplaza", plaza: "doodle-qa", caption: "a frog and a fly", body: { type: "drawing", kind: "frog", seed: 1 }, yeahs: 154 },
 ];
 
 export const replies: Reply[] = [];

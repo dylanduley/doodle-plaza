@@ -19,6 +19,14 @@ type Props = {
 };
 
 export function PostComposer({ animated = false, fromStill = false, ...props }: Props) {
+  // Once the still is copied in, drop ?from=still so a refresh keeps the animation you've drawn since.
+  useEffect(() => {
+    if (!fromStill) return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete("from");
+    window.history.replaceState(window.history.state, "", url);
+  }, [fromStill]);
+
   return (
     <>
       <ProfileNeededNotice next={animated ? "/draw/animate" : "/draw"} />

@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 export const CAPTION_MAX = 80;
 const FEED_LIMIT = 30;
 
-export type LivePost = Post & { authorId: string; createdAt: string };
+export type LivePost = Post & { authorId: string; createdAt: string; ago: string };
 
 export type PostErrorKind = "network" | "no-profile" | "too-big";
 
@@ -86,6 +86,21 @@ export async function fetchPosts(filter: { plaza?: string; authorId?: string } =
   const { data, error } = await query;
   if (error) throw new PostError("network", "We couldn't load the latest doodles.");
   return (data as unknown as PostRow[]).map(toLivePost);
+}
+
+/** Most-yeahed posts from the last 7 days, most popular first. */
+export async function fetchPopularPosts(limit: number): Promise<LivePost[]> {
+  const supabase = createClient();
+  const { data: ids, error } = await supabase.rpc("popular_post_ids", { max_posts: limit });
+  if (error) throw new PostError("network", "We couldn't load the popular doodles.");
+  const order = (ids as string[] | null) ?? [];
+  if (order.length === 0) return [];
+
+  const { data, error: postsError } = await supabase.from("posts").select(POST_FIELDS).in("id", order);
+  if (postsError) throw new PostError("network", "We couldn't load the popular doodles.");
+  return (data as unknown as PostRow[])
+    .map(toLivePost)
+    .toSorted((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
 }
 
 export async function fetchPost(id: string): Promise<LivePost | null> {
